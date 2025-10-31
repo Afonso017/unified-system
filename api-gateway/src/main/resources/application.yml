@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: none
+
+root:
+  # Porta de entrada principal do sistema
+  gateway:
+    tcp:
+      port: 8080
+
+    # Configuração do serviço de registro
+    registration:
+      name: api-gateway
+      address: api-gateway
+      port: 8080
+      type: API_GATEWAY
+
+  # Configuração dos serviços internos
+  services:
+    # O service-directory (usado pelo RoundRobin)
+    directory:
+      host: ${SERVICE_DIRECTORY_HOST:service-directory}
+      port: ${SERVICE_DIRECTORY_PORT:8082}
+
+  # O mini-dns (usado para resolver nomes de serviços)
+  mini-dns:
+    host: ${MINI_DNS_HOST:mini-dns-service}
+    port: ${MINI_DNS_REGISTER_PORT:8081}
+
+# Carrega as chaves de segurança do DNS a partir de variáveis de ambiente
+bootstrap:
+  security:
+    aes-key: "${DNS_AES_KEY}"
+    hmac-key: "${DNS_HMAC_KEY}"

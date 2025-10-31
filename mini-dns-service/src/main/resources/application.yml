@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: mini-dns-service
+
+  main:
+    web-application-type: none
+
+dns:
+  tcp:
+    register-port: 8081 # Porta para registro
+    push-port: 8085     # Porta para push
+
+bootstrap:
+  security:
+    aes-key: "ZNd6Z8g0FsE+ouuLqesVHQ=="
+    hmac-key: "fyXQvRdjL7VxPSiIuc3I0z3NSpsG6qTKWtFBahbOu7c="

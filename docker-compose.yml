@@ -1,0 +1,264 @@
+# Rede unificada para todos os serviços
+networks:
+  unified-system-net:
+    driver: bridge
+
+services:
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      # URL para o filtro de Load Balancing customizado encontrar o diretório
+      - SERVICE_DIRECTORY_URL=http://service-directory:8082
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    depends_on:
+      - mini-dns-service
+      - service-directory
+      - key-distribution-service
+      - calculator-1
+      - calculator-2
+      - p0
+    networks:
+      - unified-system-net
+
+  # Serviço de mini DNS
+  mini-dns-service:
+    build:
+      context: ./mini-dns-service
+    container_name: mini-dns-service
+    ports:
+      - "8081:8081"
+      - "8085:8085" # Porta para push de atualizações
+    environment:
+      # Injeta as variáveis de ambiente para as chaves de segurança
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    networks:
+      - unified-system-net
+
+  # Serviço de distribuição de chaves simétricas
+  key-distribution-service:
+    build:
+      context: ./key-distribution-service
+    container_name: key-distribution-service
+    environment:
+      - SERVER_PORT=8083
+      - SERVICE_DIRECTORY_URL=http://service-directory:8082
+      - MY_ADDRESS=http://key-distribution-service:8083
+      - SERVICE_NAME=key-distribution-service # Nome para registro
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mini-dns-service
+    networks:
+      - unified-system-net
+
+  # Diretório de serviços
+  service-directory:
+    build:
+      context: ./service-directory
+    container_name: service-directory
+    ports:
+      - "8082:8082"
+    environment:
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  # Serviços de cálculo - duas instâncias para balanceamento de carga
+  calculator-1:
+    build:
+      context: ./calculator-service
+    container_name: calculator-1
+    environment:
+      - SERVER_PORT=8090 # Porta interna do serviço
+      - SERVICE_DIRECTORY_URL=http://service-directory:8082 # Se registra no diretório de serviços
+      - MY_ADDRESS=http://calculator-1:8090 # Define próprio endereço para registro
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "8090:8090" # Expondo a instância 1
+    depends_on:
+      - service-directory
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  calculator-2:
+    build:
+      context: ./calculator-service
+    container_name: calculator-2
+    environment:
+      - SERVER_PORT=8091
+      - SERVICE_DIRECTORY_URL=http://service-directory:8082
+      - MY_ADDRESS=http://calculator-2:8091
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "8091:8091" # Expondo a instância 2
+    depends_on:
+      - service-directory
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  # Estrutura de Anel P2P (6 Nós)
+  p0:
+    build:
+      context: ./p2p-node
+    container_name: p0
+    environment:
+      - NODE_ID=P0
+      - NODE_PORT=9000
+      - SUCCESSOR_HOST=p1
+      - SUCCESSOR_PORT=9001
+      - FILES_START=1
+      - FILES_END=10
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+      - MINI_DNS_HOST=mini-dns-service
+      - MINI_DNS_REGISTER_PORT=8081
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "9000:9000"
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  p1:
+    build:
+      context: ./p2p-node
+    container_name: p1
+    environment:
+      - NODE_ID=P1
+      - NODE_PORT=9001
+      - SUCCESSOR_HOST=p2
+      - SUCCESSOR_PORT=9002
+      - FILES_START=11
+      - FILES_END=20
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+      - MINI_DNS_HOST=mini-dns-service
+      - MINI_DNS_REGISTER_PORT=8081
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "9001:9001"
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  p2:
+    build:
+      context: ./p2p-node
+    container_name: p2
+    environment:
+      - NODE_ID=P2
+      - NODE_PORT=9002
+      - SUCCESSOR_HOST=p3
+      - SUCCESSOR_PORT=9003
+      - FILES_START=21
+      - FILES_END=30
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+      - MINI_DNS_HOST=mini-dns-service
+      - MINI_DNS_REGISTER_PORT=8081
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "9002:9002"
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  p3:
+    build:
+      context: ./p2p-node
+    container_name: p3
+    environment:
+      - NODE_ID=P3
+      - NODE_PORT=9003
+      - SUCCESSOR_HOST=p4
+      - SUCCESSOR_PORT=9004
+      - FILES_START=31
+      - FILES_END=40
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+      - MINI_DNS_HOST=mini-dns-service
+      - MINI_DNS_REGISTER_PORT=8081
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "9003:9003"
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  p4:
+    build:
+      context: ./p2p-node
+    container_name: p4
+    environment:
+      - NODE_ID=P4
+      - NODE_PORT=9004
+      - SUCCESSOR_HOST=p5
+      - SUCCESSOR_PORT=9005
+      - FILES_START=41
+      - FILES_END=50
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+      - MINI_DNS_HOST=mini-dns-service
+      - MINI_DNS_REGISTER_PORT=8081
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "9004:9004"
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net
+
+  p5:
+    build:
+      context: ./p2p-node
+    container_name: p5
+    environment:
+      - NODE_ID=P5
+      - NODE_PORT=9005
+      - SUCCESSOR_HOST=p0
+      - SUCCESSOR_PORT=9000
+      - FILES_START=51
+      - FILES_END=60
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+      - MINI_DNS_HOST=mini-dns-service
+      - MINI_DNS_REGISTER_PORT=8081
+      - DNS_AES_KEY=${DNS_AES_KEY}
+      - DNS_HMAC_KEY=${DNS_HMAC_KEY}
+    ports:
+      - "9005:9005"
+    depends_on:
+      - mini-dns-service
+      - key-distribution-service
+    networks:
+      - unified-system-net

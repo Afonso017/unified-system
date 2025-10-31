@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: calculator-service
+  main:
+    web-application-type: none
+
+service:
+  # Configuração do servidor tcp que este serviço irá rodar
+  calculator:
+    server:
+      # A porta que este servidor de calculadora irá escutar.
+      # Injetada pelo Docker (ex: 8090 ou 8091)
+      port: ${SERVER_PORT:8090}
+
+    # Informações de registro deste serviço no service-directory
+    registration:
+      name: "calculator"
+      # O endereço que o API Gateway usará para encontrar este serviço.
+      # Injetado pelo Docker (ex: http://calculator-1:8090)
+      address: ${MY_ADDRESS:http://localhost:8090}
+
+  # Informações do diretório de serviços
+  service-directory:
+    # O host do service-directory (nome do contêiner)
+    host: ${SERVICE_DIRECTORY_HOST:service-directory}
+    # A porta TCP do service-directory
+    port: ${SERVICE_DIRECTORY_PORT:8082}
+
+  mini-dns:
+    host: ${MINI_DNS_HOST:mini-dns-service}
+    port: ${MINI_DNS_REGISTER_PORT:8081}
+
+# Carrega as chaves de segurança do DNS a partir de variáveis de ambiente
+bootstrap:
+  security:
+    aes-key: "${DNS_AES_KEY}"
+    hmac-key: "${DNS_HMAC_KEY}"

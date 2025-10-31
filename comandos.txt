@@ -1,0 +1,5 @@
+subir os contêineres:
+mvn clean install && docker-compose up --build
+
+rodar cliente com variáveis de ambiente do .env:
+export $(grep -v '^#' .env | xargs) && java -jar client/target/client-1.0-SNAPSHOT.jar

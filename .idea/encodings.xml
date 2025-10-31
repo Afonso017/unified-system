@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/api-gateway/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/calculator-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/calculator-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common-crypto/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/dns-resolver/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/dns-resolver/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/key-distribution-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/mini-dns-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/mini-dns-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/p2p-node/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/p2p-node/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service-directory/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service-directory/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

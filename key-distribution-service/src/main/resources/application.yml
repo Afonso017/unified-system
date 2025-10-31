@@ -1,0 +1,28 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: key-distribution-service
+  main:
+    web-application-type: none
+
+# Prefixo 'root' que a classe Properties irá ler
+root:
+  # Para se registrar no DNS
+  mini-dns:
+    host: ${MINI_DNS_HOST:mini-dns-service}
+    port: ${MINI_DNS_REGISTER_PORT:8081}
+
+  # Informações do próprio serviço para o registro
+  service:
+    registration:
+      name: ${SERVICE_NAME:key-distribution-service}
+      address: ${MY_ADDRESS:key-distribution-service} # Hostname no docker
+      port: ${SERVER_PORT:8083}
+
+# Chaves de segurança lidas do ambiente
+bootstrap:
+  security:
+    aes-key: "${DNS_AES_KEY}"
+    hmac-key: "${DNS_HMAC_KEY}"

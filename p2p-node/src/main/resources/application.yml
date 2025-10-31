@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: p2p-node
+  main:
+    web-application-type: none
+
+# Chaves de segurança lidas do ambiente
+bootstrap:
+  security:
+    aes-key: "${DNS_AES_KEY}"
+    hmac-key: "${DNS_HMAC_KEY}"
+
+# Configurações do nó e DNS lidas do ambiente
+root:
+  # Configurações deste nó
+  node:
+    id: ${NODE_ID}
+    port: ${NODE_PORT}
+    successor-host: ${SUCCESSOR_HOST}
+    successor-port: ${SUCCESSOR_PORT}
+    files-start: ${FILES_START}
+    files-end: ${FILES_END}
+
+  # Configurações do DNS
+  mini-dns:
+    host: ${MINI_DNS_HOST}
+    port: ${MINI_DNS_REGISTER_PORT}

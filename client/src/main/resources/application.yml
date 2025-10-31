@@ -1,0 +1,9 @@
+spring:
+  main:
+    web-application-type: none # Define como um aplicativo de console
+
+# Configuração de chaves de bootstrap lidas do ambiente
+bootstrap:
+  security:
+    aes-key: "${DNS_AES_KEY}"
+    hmac-key: "${DNS_HMAC_KEY}"
